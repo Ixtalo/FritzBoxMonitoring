@@ -1,0 +1,141 @@
+[project]
+name = "fritzboxmonitoring"
+version = "2.0.0"
+description = "Scripts to monitor your FritzBox."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Ixtalo", email = "ixtalo@users.noreply.github.com" }]
+requires-python = ">=3.11,<4.0"
+dependencies = [
+    "python-dotenv",
+    "fritzconnection",
+    "xml-to-dict",
+    "svgelements",
+    "beautifulsoup4",
+    "requests",
+    "plotly",
+    "numpy",
+    "lxml>=6.0.2,<7.0.0",
+    "typer>=0.29.3,<0.30.0",
+    "loguru>=0.8.0,<0.9.0",
+    "pydantic-settings>=2.16.4,<3.0.0",
+    "streamlit>=1.59.0,<2.0.0",
+]
+
+[project.scripts]
+fbmon = "fritzboxmonitoring.cli:app"
+
+[dependency-groups]
+dev = [
+    "pre-commit",
+    "pytest",
+    "pytest-sugar",
+    "pytest-cov",
+    "pytest-clarity",
+    "pytest-icdiff",
+    "ruff>=0.15.20,<0.16.0",
+]
+# screenshot tool (tools/screenshots.py)
+screenshots = [
+    "playwright",
+]
+
+[tool.poetry]
+package-mode = true
+packages = [{ include = "fritzboxmonitoring" }]
+
+[tool.poetry.group.screenshots]
+optional = true
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+
+## https://docs.pytest.org/en/7.1.x/reference/customize.html#pyproject-toml
+[tool.pytest.ini_options]
+minversion = "6.0"
+testpaths = ["tests",]
+
+## https://coverage.readthedocs.io/en/latest/source.html#source
+[tool.coverage.run]
+omit = ["tests/*", "__init__.py"]
+
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["fritzboxmonitoring", "tests"]
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "*.egg-info",
+    "output*",
+    "attic",
+]
+
+# ── Linting ────────────────────────────────────────────────
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes (unused imports, undefined names, …)
+    "I",    # isort
+    "N",    # pep8-naming
+    "D",    # pydocstyle
+    "UP",   # pyupgrade  (modernize syntax for Python 3.10+)
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "PT",   # flake8-pytest-style
+    "G",    # flake8-logging-format
+    "LOG",  # flake8-logging
+    "PERF", # Perflint  (performance anti-patterns)
+    "PL",   # Pylint
+    "RUF",  # Ruff-specific rules
+]
+ignore = [
+    # ── docstring style conflicts ──
+    "D203",    # one-blank-line-before-class  (use D211 instead)
+    "D213",    # multi-line-summary-second-line  (use D212 instead)
+
+    # ── acceptable deviations ──
+    "D100",    # missing docstring in public module
+    "D104",    # missing docstring in public package
+    "E501",    # line too long – enforced by formatter, not linter
+    "LOG015",  # own logger
+
+    # ── too strict for this codebase ──
+    "PLR0913", # too many arguments in function definition
+    "PLR2004", # magic value used in comparison
+    "TRY003",  # long exception messages outside exception class
+    "B008",    # do not perform function calls in default arguments
+    "SIM108",  # ternary operator suggestion (readability preference)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Re-exports in __init__.py are intentional
+"__init__.py"    = ["F401"]
+# Tests: no docstrings, asserts and magic values are fine
+"tests/**/*.py"  = ["D", "PLR2004", "PT011"]
+
+# ── Import sorting ──────────────────────────────────────────
+[tool.ruff.lint.isort]
+known-first-party = ["fritzboxmonitoring"]
+force-sort-within-sections = true
+lines-after-imports = 2
+
+# ── Pylint sub-settings ─────────────────────────────────────
+[tool.ruff.lint.pylint]
+max-args     = 8
+max-branches = 15
+max-returns  = 8
+
+# ── Formatter (replaces autopep8) ──────────────────────────
+[tool.ruff.format]
+quote-style          = "double"
+indent-style         = "space"
+line-ending          = "auto"
+docstring-code-format = true
